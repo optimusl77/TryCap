@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "id": "trycap",
+  "version": "${version}",
+  "name": "TryCap",
+  "description": "Shows how many item stacks lie in each chunk and warns you when a farm reaches the item limit.",
+  "authors": ["9w9w"],
+  "icon": "assets/trycap/icon.png",
+  "contact": {
+    "homepage": "https://github.com/optimusl77/TryCap",
+    "sources": "https://github.com/optimusl77/TryCap",
+    "issues": "https://github.com/optimusl77/TryCap/issues"
+  },
+  "license": "MIT",
+  "environment": "client",
+  "entrypoints": {
+    "client": ["dev.trycap.TryCap"]
+  },
+  "mixins": ["trycap.mixins.json"],
+  "depends": {
+    "fabricloader": ">=0.16.0",
+    "minecraft": "~1.21.11",
+    "java": ">=21",
+    "fabric-api": "*"
+  }
+}

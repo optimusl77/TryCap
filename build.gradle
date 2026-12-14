@@ -1,0 +1,63 @@
+plugins {
+	id 'net.fabricmc.fabric-loom-remap' version "${loom_version}"
+}
+
+base {
+	archivesName = 'trycap'
+}
+
+dependencies {
+	minecraft "com.mojang:minecraft:${project.minecraft_version}"
+	mappings loom.officialMojangMappings()
+	modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
+	modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
+}
+
+processResources {
+	def version = project.version
+	inputs.property "version", version
+	filesMatching("fabric.mod.json") {
+		expand "version": version
+	}
+}
+
+tasks.withType(JavaCompile).configureEach {
+	it.options.release = 21
+	it.options.encoding = 'UTF-8'
+}
+
+java {
+	sourceCompatibility = JavaVersion.VERSION_21
+	targetCompatibility = JavaVersion.VERSION_21
+}
+
+// Optional machine-specific settings live in local.properties (not committed):
+//   buildDir=<absolute path>    build somewhere else, e.g. outside a synced folder
+//   installDir=<absolute path>  copy the finished jar into this mods folder after every build
+def local = new Properties()
+def localFile = file('local.properties')
+if (localFile.exists()) localFile.withInputStream { local.load(it) }
+
+if (local.getProperty('buildDir')) layout.buildDirectory.set(file(local.getProperty('buildDir')))
+
+tasks.register('installToMods') {
+	dependsOn remapJar
+	def jarFile = remapJar.archiveFile
+	def target = local.getProperty('installDir')
+	onlyIf { target != null }
+	doLast {
+		def mods = file(target)
+		if (!mods.directory) {
+			logger.warn("installDir not found: ${mods}")
+			return
+		}
+		mods.listFiles().findAll { it.name.startsWith('trycap-') && it.name.endsWith('.jar') }*.delete()
+		copy {
+			from jarFile
+			into mods
+		}
+		logger.lifecycle("Installed to ${mods}")
+	}
+}
+
+build.finalizedBy installToMods
